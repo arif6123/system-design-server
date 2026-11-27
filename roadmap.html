@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Design Server — Learning Roadmap</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --badge-bg: #0c4a6e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 32px 20px 64px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .progress-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 20px 0 32px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.25s ease;
+    }
+
+    .phase {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+
+    .phase-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .phase-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--accent);
+    }
+
+    .phase-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .tasks {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid transparent;
+      transition: border-color 0.15s;
+    }
+
+    .task label:hover {
+      border-color: var(--border);
+    }
+
+    .task input[type="checkbox"] {
+      margin-top: 4px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    .task input:checked + span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .task strong {
+      color: #e2e8f0;
+    }
+
+    .reset-btn {
+      margin-top: 10px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .reset-btn:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>System Design Server — Learning Roadmap</h1>
+      <p class="subtitle">
+        Sequence-wise hands-on labs using NestJS + Prisma 7 + PostgreSQL + Redis + Docker
+      </p>
+    </header>
+
+    <div class="progress-box">
+      <div class="progress-header">
+        <span>Overall Progress</span>
+        <span id="progress-text">0 / 24 completed (0%)</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <button class="reset-btn" id="reset-btn">Reset Progress</button>
+    </div>
+
+    <!-- Phase 0 -->
+    <section class="phase">
+      <div class="phase-top">
+        <div class="phase-title">Phase 0 — Docker & Database Foundation</div>
+        <span class="badge">Docker + PostgreSQL</span>
+      </div>
+      <p class="phase-desc">Get the NestJS app and PostgreSQL running cleanly inside Docker with persistent storage.</p>
+      <ul class="tasks">
+        <li class="task"><label><input type="checkbox" data-id="p0-1" /><span><strong>Dockerfile &amp; .dockerignore:</strong> Build the NestJS + Prisma 7 image.</span></label></li>
+        <li class="task"><label><input type="checkbox" data-id="p0-2" /><span><strong>docker-compose.yml:</strong> Run <code>app</code> + <code>db</code> containers with volume &amp; healthcheck.</span></label></li>
+        <li class="task"><label><input type="checkbox" data-id="p0-3" /><span><strong>Networking &amp; Connection:</strong> Verify <code>db:5432</code> inside Docker and <code>localhost:5433</code> from host.</span></label></li>
+      </ul>
+    </section>
+
+    <!-- Lab 1 -->
+    <section class="phase">
+      <div class="phase-top">
+        <div class="phase-title">Lab 1 — Database Indexing &amp; Pagination</div>
+        <span class="badge">PostgreSQL + Prisma</span>
+      </div>
+      <p class="phase-desc">Understand why queries slow down at scale and how indexes + cursor pagination fix it.</p>
+      <ul class="tasks">
+        <li class="task"><label><input type="checkbox" data-id="l1-1" /><span><strong>Bulk Seeding:</strong> Create a table and seed 100,000+ rows fast using <code>generate_series</code>.</span></label></li>
+        <li class="task"><label><input type="checkbox" data-id="l1-2" /><span><strong>B-Tree Index vs. No Index:</strong> Compare <code>Seq Scan</code> vs. <code>Index Scan</code> using <code>EXPLAIN ANALYZE</code>.</span></label></li>
+        <li class="task"><label><input type="checkbox" data-id="l1-3" /><span><strong>Composite Indexes:</strong> Understand left-most prefix rule and multi-column filtering/sorting.</span></label></li>
+        <li class="task"><label><input type="checkbox" data-id="l1-4" /><span><strong>Offset vs. Cursor Pagination:</strong> Measure deep-page latency (row 90,000+) for both approaches.</span></label></li>
+      </ul>
+    </section>
+
+    <!-- Lab 2 -->
+    <section class="phase">
+      <div class="phase-top">
+        <div class="phase-title">Lab 2 — Caching Patterns</div>
+        <span class="badge">Add Redis in Docker</span>
+      </div>
+      <p class="phase-desc">Reduce database load and drop API response times from tens of milliseconds to sub-millisecond.</p>
+      <ul class="tasks">
+        <li class="task"><label><input type="checkbox" data-id="l2-1" /><span><strong>Redis in Docker:</strong> Add a <code>redis</code> service to <code>docker-compose.yml</code> and connect from NestJS.</span></label></li>
+        <li class="task"><label><input type="checkbox" data-id="l2-2" /><span><strong>Cache-Aside Pattern:</strong> Check Redis first → fallback to Postgres → save to Redis with TTL.</span></label></li>
+        <li class="task"><label><input type="checkbox" data-id="l2-3" /><span><strong>Cache Invalidation:</strong> Evict or update stale cache keys when data changes.</span></label></li>
+        <li class="task"><label><input type="checkbox" data-id="l2-4" /><span><strong>Cache Stampede Protection:</strong> Prevent 100 concurrent misses from hitting Postgres at once.</span></label></li>
+      </ul>
+    </section>
+
+    <!-- Lab 3 -->
+    <section class="phase">
+      <div class="phase-top">
+        <div class="phase-title">Lab 3 — Rate Limiting</div>
+        <span class="badge">In-Memory → Redis</span>
+      </div>
+      <p class="phase-desc">Protect APIs from traffic spikes and abuse with custom NestJS guards.</p>
+      <ul class="tasks">
+        <li class="task"><label><input type="checkbox" data-id="l3-1" /><span><strong>Fixed Window Counter:</strong> Return <code>429 Too Many Requests</code> + <code>X-RateLimit-*</code> headers.</span></label></li>
+        <li class="task"><label><input type="checkbox" data-id="l3-2" /><span><strong>Sliding Window / Token Bucket:</strong> Solve the boundary-burst flaw of fixed windows.</span></label></li>
+        <li class="task"><label><input type="checkbox" data-id="l3-3" /><span><strong>Distributed Rate Limit (Redis):</strong> Share limits across multiple server instances atomically.</span></label></li>
+      </ul>
+    </section>
+
+    <!-- Lab 4 -->
+    <section class="phase">
+      <div class="phase-top">
+        <div class="phase-title">Lab 4 — Concurrency, Locking &amp; Idempotency</div>
+        <span class="badge">PostgreSQL Transactions</span>
+      </div>
+      <p class="phase-desc">Prevent overselling inventory, double charges, and race conditions under concurrent traffic.</p>
+      <ul class="tasks">
+        <li class="task"><label><input type="checkbox" data-id="l4-1" /><span><strong>Reproduce a Race Condition:</strong> Fire 20 parallel purchase requests and watch stock go negative.</span></label></li>
+        <li class="task"><label><input type="checkbox" data-id="l4-2" /><span><strong>Pessimistic Locking:</strong> Fix it with transactions + <code>SELECT ... FOR UPDATE</code>.</span></label></li>
+        <li class="task"><label><input type="checkbox" data-id="l4-3" /><span><strong>Optimistic Locking:</strong> Fix it with a <code>version</code> column and retry on conflict.</span></label></li>
+        <li class="task"><label><input type="checkbox" data-id="l4-4" /><span><strong>Idempotency Keys:</strong> Make retries safe so duplicate POST requests never execute twice.</span></label></li>
+      </ul>
+    </section>
+
+    <!-- Lab 5 -->
+    <section class="phase">
+      <div class="phase-top">
+        <div class="phase-title">Lab 5 — Async Processing &amp; Message Queues</div>
+        <span class="badge">Redis + BullMQ</span>
+      </div>
+      <p class="phase-desc">Keep HTTP APIs fast by moving heavy or flaky work to background workers.</p>
+      <ul class="tasks">
+        <li class="task"><label><input type="checkbox" data-id="l5-1" /><span><strong>Producer &amp; Queue:</strong> Enqueue jobs from an HTTP endpoint and return <code>202 Accepted</code>.</span></label></li>
+        <li class="task"><label><input type="checkbox" data-id="l5-2" /><span><strong>Worker &amp; Retries:</strong> Process jobs asynchronously with exponential backoff retries.</span></label></li>
+        <li class="task"><label><input type="checkbox" data-id="l5-3" /><span><strong>Dead-Letter Queue (DLQ):</strong> Inspect and replay permanently failed jobs safely.</span></label></li>
+      </ul>
+    </section>
+
+    <!-- Lab 6 -->
+    <section class="phase">
+      <div class="phase-top">
+        <div class="phase-title">Lab 6 — Capstone: Mini Production System</div>
+        <span class="badge">All Concepts Combined</span>
+      </div>
+      <p class="phase-desc">Combine every building block into one realistic mini-system (URL Shortener or Flash-Sale API).</p>
+      <ul class="tasks">
+        <li class="task"><label><input type="checkbox" data-id="l6-1" /><span><strong>Architecture &amp; Schema:</strong> Design tables, indexes, and API contract.</span></label></li>
+        <li class="task"><label><input type="checkbox" data-id="l6-2" /><span><strong>Full Stack Integration:</strong> Combine Indexing + Redis Cache + Rate Limit + Locking + Queue.</span></label></li>
+        <li class="task"><label><input type="checkbox" data-id="l6-3" /><span><strong>Load Testing:</strong> Benchmark p50/p95/p99 latency and throughput before vs. after optimizations.</span></label></li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'system-design-roadmap-v1';
+    const checkboxes = Array.from(document.querySelectorAll('input[type="checkbox"]'));
+    const progressText = document.getElementById('progress-text');
+    const progressFill = document.getElementById('progress-fill');
+    const resetBtn = document.getElementById('reset-btn');
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        checkboxes.forEach((cb) => {
+          cb.checked = Boolean(saved[cb.dataset.id]);
+        });
+      } catch {}
+      updateProgress();
+    }
+
+    function saveState() {
+      const state = {};
+      checkboxes.forEach((cb) => {
+        state[cb.dataset.id] = cb.checked;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const total = checkboxes.length;
+      const done = checkboxes.filter((cb) => cb.checked).length;
+      const pct = Math.round((done / total) * 100);
+      progressText.textContent = `${done} / ${total} completed (${pct}%)`;
+      progressFill.style.width = `${pct}%`;
+    }
+
+    checkboxes.forEach((cb) => cb.addEventListener('change', saveState));
+    resetBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      checkboxes.forEach((cb) => (cb.checked = false));
+      updateProgress();
+    });
+
+    loadState();
+  </script>
+</body>
+</html>

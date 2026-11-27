@@ -1,0 +1,8 @@
+node_modules
+dist
+prisma/generated
+.env
+.git
+.gitignore
+README.md
+DOCKER_GUIDE.md
