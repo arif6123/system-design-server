@@ -41,6 +41,15 @@ A step-by-step record of everything completed so far in this project.
   - Server live at `http://localhost:3000`
   - Swagger docs live at `http://localhost:3000/api`
 
+## 6. Completed Lab 1 — Database Indexing & Pagination
+- Built `src/posts/` module (`POST /posts`, `POST /posts/seed`, `GET /posts/search`, `GET /posts`, `GET /posts/index-tradeoffs`, `GET /posts/composite-test`, `GET /posts/compare-pagination`) using `npx prisma migrate dev`.
+- Seeded **100,000 rows** in batches (`createMany`) and benchmarked all 4 concepts in PostgreSQL:
+  - **B-Tree Index (`slug`):** `5.115 ms` (`Seq Scan`) → `0.035 ms` (`Index Scan`) — **146x faster**
+  - **Index Trade-Offs:** 2 indexes added `5,312 kB` (+58% disk overhead); verified low-cardinality `Seq Scan` and leading `%` wildcard breaking B-Tree
+  - **Composite Index (`[category, views]`):** `3.816 ms` (with left column) vs. `17.611 ms` (skipping left column) — **4.6x faster**
+  - **Offset vs. Cursor Pagination (depth 90,000):** `10.990 ms` (`90,020` rows scanned) → `0.084 ms` (`20` rows scanned) — **131x faster**
+- Documented full results & visualizations in [docs/database_indexing_pagination_report.md](docs/database_indexing_pagination_report.md).
+
 ---
 
 ## Daily Docker Commands

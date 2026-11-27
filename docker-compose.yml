@@ -42,12 +42,16 @@ services:
       - "3000:3000"
     command: npm run start:dev
     volumes:
-      - ./src:/app/src
+      - .:/app
+      - /app/node_modules
     environment:
       PORT: 3000
       DATABASE_URL: "postgresql://postgres:postgres@db:5432/system_design?schema=public"
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      TSC_WATCHFILE: DynamicPriorityPolling
+      TSC_WATCHDIRECTORY: DynamicPriorityPolling
+      CHOKIDAR_USEPOLLING: "true"
 
 
 volumes:
