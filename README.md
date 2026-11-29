@@ -50,6 +50,14 @@ A step-by-step record of everything completed so far in this project.
   - **Offset vs. Cursor Pagination (depth 90,000):** `10.990 ms` (`90,020` rows scanned) → `0.084 ms` (`20` rows scanned) — **131x faster**
 - Documented full results & visualizations in [docs/database_indexing_pagination_report.md](docs/database_indexing_pagination_report.md).
 
+## 7. Completed Lab 2 — Redis Caching Patterns
+- Built `src/cache-lab/` module (`GET /cache-lab/stats`, `PATCH /cache-lab/posts/:id/views`, `GET /cache-lab/stampede-test`) using `RedisService` (`ioredis`).
+- Benchmarked all 3 caching patterns on 100,000 PostgreSQL rows:
+  - **Cache-Aside + TTL (30s):** `138.73 ms` (cold DB) / `32.50 ms` (warm DB) → **`2.02 ms`** (Redis HIT) — **16x–68x faster**
+  - **Cache Invalidation:** Verified immediate cache eviction via `redis.del()` on DB update (`cacheKeyDeleted: true`)
+  - **Cache Stampede Protection (`SET NX PX` lock, 100 concurrent misses):** `100` Postgres queries (`406.54 ms`) → **`1` Postgres query (`71.25 ms`)** — **99% fewer DB queries, 5.7x faster**
+- Documented full results & visualizations in [docs/redis.md](docs/redis.md).
+
 ---
 
 ## Daily Docker Commands
@@ -66,3 +74,18 @@ docker compose logs -f app
 # Stop containers (data stays safe in volumes)
 docker compose down
 ```
+
+---
+
+## Redis Caching Concepts (Quick Reference)
+
+> **Simple Analogy:** **PostgreSQL** is a huge **Library** on disk (holds all data permanently, slower to query: ~50 ms). **Redis** is a **Sticky Note on your desk** in RAM (small and temporary, instant to read: ~1 ms).
+
+| Concept | Simple Definition |
+| :--- | :--- |
+| **Cache HIT** | The requested data is **found in Redis** — returned immediately (~1 ms) without querying PostgreSQL. |
+| **Cache MISS** | The requested data is **not in Redis** — the app must query PostgreSQL (~50 ms) and then store the result in Redis for future requests. |
+| **Cache-Aside Pattern** | The standard 3-step caching flow: **1)** Check Redis → **2)** If HIT, return it → **3)** If MISS, query PostgreSQL, save the result to Redis, and return it. |
+| **TTL (Time To Live)** | An automatic **expiration timer** on a Redis key (e.g., `30s`). Once expired, Redis deletes the key to free RAM and avoid permanently stale data. |
+| **Cache Invalidation** | **Deleting (`DEL`) or updating a Redis key** immediately when the underlying data changes (`UPDATE`/`DELETE`) in PostgreSQL so users don't see old (stale) data. |
+| **Cache Stampede (Thundering Herd)** | When a hot cache key expires and many concurrent requests all get a Cache MISS at the exact same millisecond, slamming PostgreSQL simultaneously. Solved by using a **Redis lock** so only **1 request** queries PostgreSQL while others wait and read the fresh cache. |

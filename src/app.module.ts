@@ -4,9 +4,10 @@ import { AppService } from './app.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { RedisModule } from './redis/redis.module.js';
 import { PostsModule } from './posts/posts.module.js';
+import { CacheLabModule } from './cache-lab/cache-lab.module.js';
 
 @Module({
-  imports: [PrismaModule, RedisModule, PostsModule],
+  imports: [PrismaModule, RedisModule, PostsModule, CacheLabModule],
   controllers: [AppController],
   providers: [AppService],
 })
