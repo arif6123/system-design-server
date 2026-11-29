@@ -5,9 +5,10 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { RedisModule } from './redis/redis.module.js';
 import { PostsModule } from './posts/posts.module.js';
 import { CacheLabModule } from './cache-lab/cache-lab.module.js';
+import { RateLimitLabModule } from './rate-limit-lab/rate-limit-lab.module.js';
 
 @Module({
-  imports: [PrismaModule, RedisModule, PostsModule, CacheLabModule],
+  imports: [PrismaModule, RedisModule, PostsModule, CacheLabModule, RateLimitLabModule],
   controllers: [AppController],
   providers: [AppService],
 })

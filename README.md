@@ -58,6 +58,15 @@ A step-by-step record of everything completed so far in this project.
   - **Cache Stampede Protection (`SET NX PX` lock, 100 concurrent misses):** `100` Postgres queries (`406.54 ms`) → **`1` Postgres query (`71.25 ms`)** — **99% fewer DB queries, 5.7x faster**
 - Documented full results & visualizations in [docs/redis.md](docs/redis.md).
 
+## 8. Completed Lab 3 — Rate Limiting (In-Memory → Distributed Redis)
+- Built `src/rate-limit-lab/` module (`GET /rate-limit-lab/fixed-window`, `GET /rate-limit-lab/sliding-window`, `GET /rate-limit-lab/redis-sliding-window`) returning standard `X-RateLimit-*` headers and `429 Too Many Requests`.
+- Added a 2nd NestJS container (`app2` on `localhost:3001`, `SERVER_NAME=server-2`) in `docker-compose.yml` sharing the same Redis container as `app` (`localhost:3000`, `SERVER_NAME=server-1`).
+- Verified all 3 stages live:
+  - **Fixed Window Counter:** Enforces `5 req / 10s` with `429` blocking (has boundary-burst flaw)
+  - **Sliding Window Log:** Verified rolling 10s timeline (`t=0s, 2s, 10.5s`) — opens 1 slot at a time, prevents boundary bursts
+  - **Distributed Redis (`ZSET`) Across 2 Servers:** Proved In-Memory allows `10` requests across 2 servers (2x bypass), while Shared Redis enforces the exact `5`-request cap seamlessly across `server-1` and `server-2`
+- Documented full results & visualizations in [docs/rate-limit.md](docs/rate-limit.md).
+
 ---
 
 ## Daily Docker Commands

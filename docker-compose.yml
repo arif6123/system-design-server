@@ -29,6 +29,9 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+  # =========================================================================
+  # SERVER 1 (Door #1 -> http://localhost:3000)
+  # =========================================================================
   app:
     build: .
     container_name: system_design_app
@@ -46,7 +49,42 @@ services:
       - /app/node_modules
     environment:
       PORT: 3000
+      SERVER_NAME: server-1
       DATABASE_URL: "postgresql://postgres:postgres@db:5432/system_design?schema=public"
+      # Both Server 1 and Server 2 connect to the EXACT SAME Redis container named "redis"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      TSC_WATCHFILE: DynamicPriorityPolling
+      TSC_WATCHDIRECTORY: DynamicPriorityPolling
+      CHOKIDAR_USEPOLLING: "true"
+
+  # =========================================================================
+  # SERVER 2 (Door #2 -> http://localhost:3001)
+  # Runs the exact same NestJS code as Server 1 on a second container.
+  # In production, a Load Balancer (like Nginx / AWS ALB) sits in front and
+  # automatically sends each user request to Server 1 or Server 2.
+  # Locally, we switch servers simply by calling port 3000 vs port 3001!
+  # =========================================================================
+  app2:
+    build: .
+    container_name: system_design_app_2
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "3001:3000" # Host port 3001 -> Container port 3000
+    command: npm run start:dev
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      PORT: 3000
+      SERVER_NAME: server-2
+      DATABASE_URL: "postgresql://postgres:postgres@db:5432/system_design?schema=public"
+      # Connects to the SAME shared Redis board as Server 1!
       REDIS_HOST: redis
       REDIS_PORT: 6379
       TSC_WATCHFILE: DynamicPriorityPolling
