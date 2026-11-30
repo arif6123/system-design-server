@@ -67,6 +67,16 @@ A step-by-step record of everything completed so far in this project.
   - **Distributed Redis (`ZSET`) Across 2 Servers:** Proved In-Memory allows `10` requests across 2 servers (2x bypass), while Shared Redis enforces the exact `5`-request cap seamlessly across `server-1` and `server-2`
 - Documented full results & visualizations in [docs/rate-limit.md](docs/rate-limit.md).
 
+## 9. Completed Lab 4 — Concurrency, Locking & Idempotency
+- Added `Product` (with `version` column) and `idempotencyRecord` Prisma models via `npx prisma migrate dev --name add_concurrency_lab`.
+- Built `src/concurrency-lab/` module (`POST /concurrency-lab/reset`, `test-race-condition`, `test-pessimistic-lock`, `test-optimistic-lock`, `buy-idempotent`).
+- Verified all 4 experiments live on PostgreSQL (5 iPhones, 20 simultaneous buyers):
+  - **Race Condition (Unsafe):** `20` orders confirmed, `stock: -15` (`15` oversold!) 💥
+  - **Pessimistic Lock (`SELECT ... FOR UPDATE`):** `5` confirmed, `15` sold out, `stock: 0`, `0` retries (`160.5 ms`) ✅
+  - **Optimistic Lock (`version` column + retry):** `5` confirmed, `15` sold out, `stock: 0`, `64` conflict retries (`164.9 ms`) ✅
+  - **Idempotency Keys:** 3 retries with the same `Idempotency-Key` deducted stock **only once** (`5 -> 4`, replayed saved receipt on retries 2 & 3) ✅
+- Documented full results, charts, and explanations in [docs/concurrency-locking-idempotency.md](docs/concurrency-locking-idempotency.md).
+
 ---
 
 ## Daily Docker Commands
@@ -98,3 +108,28 @@ docker compose down
 | **TTL (Time To Live)** | An automatic **expiration timer** on a Redis key (e.g., `30s`). Once expired, Redis deletes the key to free RAM and avoid permanently stale data. |
 | **Cache Invalidation** | **Deleting (`DEL`) or updating a Redis key** immediately when the underlying data changes (`UPDATE`/`DELETE`) in PostgreSQL so users don't see old (stale) data. |
 | **Cache Stampede (Thundering Herd)** | When a hot cache key expires and many concurrent requests all get a Cache MISS at the exact same millisecond, slamming PostgreSQL simultaneously. Solved by using a **Redis lock** so only **1 request** queries PostgreSQL while others wait and read the fresh cache. |
+
+---
+
+## Concurrency, Locking & Idempotency (Quick Reference)
+
+> **Key Distinction:**
+> - **Locking** protects against **many DIFFERENT users** modifying the **same row** at the exact same moment (e.g., 20 buyers fighting over 5 iPhones).
+> - **Idempotency** protects against **1 SAME user** sending the **exact same request multiple times** (e.g., double-click or mobile network retry).
+
+### 1. Race Condition (Lost Update)
+When two requests read `stock = 5` at the same time before either saves, both check `5 > 0` and both write `5 - 1 = 4` — confirming **2 orders** while stock only drops by **1** (causing overselling, negative inventory, or double withdrawals).
+- **Important:** Wrapping queries in a normal PostgreSQL transaction (`BEGIN ... COMMIT`) is **not enough** by itself — under PostgreSQL's default `Read Committed` isolation level, two concurrent transactions can still read the same initial `stock = 5`.
+
+### 2. Pessimistic Locking vs. Optimistic Locking
+
+| Strategy | Mental Model | How It Works | Pros | Cons | Best For |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Pessimistic Lock** | *"Lock the bathroom door"* | Inside a transaction, run `SELECT ... FOR UPDATE` on the row. Other buyers wait in line until `COMMIT`. | 100% accurate, zero retries, zero overselling | Waiting queue under heavy load; deadlock risk if locking multiple rows out of order | Flash sales, bank transfers, cinema/flight seats (**high conflict**) |
+| **Optimistic Lock** | *"Check version before saving"* | Add a `version` column. Update with `WHERE id = 1 AND version = 1` (incrementing `version`). If `0` rows updated, retry. | No DB row locks, no deadlocks, fast when conflicts are rare | Many wasted retries if 100 users hit 1 item simultaneously | User profiles, documents, large catalogs (**low conflict**) |
+
+### 3. Idempotency Keys
+- **Problem:** A user clicks **"Pay \$100"**, the server charges them, but Wi-Fi drops before the response arrives — the app retries `POST /pay` and charges them **\$200**.
+- **Solution:** The client sends a unique header (`Idempotency-Key: order-abc-123`).
+  - **1st request:** Server processes the payment **once** and saves `{ key, response }` in PostgreSQL.
+  - **2nd / 3rd retry (same key):** Server finds the existing key, **skips processing**, and returns the exact saved response.

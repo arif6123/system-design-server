@@ -25,3 +25,21 @@ model Post {
   @@index([category, views])
   @@map("posts")
 }
+
+model Product {
+  id Int @id @default(autoincrement())
+  name String
+  stock Int
+  version Int @default(1)
+  updatedAt DateTime @updatedAt
+
+  @@map("products")
+}
+
+model idempotencyRecord {
+  key String @id // Unique Idempotency Key header (Used later in Step 4)
+  response Json // The response that was sent to the client
+  createdAt DateTime @default(now()) // The time the record was created
+
+  @@map("idempotency_records")
+}
