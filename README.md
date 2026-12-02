@@ -85,6 +85,17 @@ A step-by-step record of everything completed so far in this project.
   - **Dead-Letter Queue (DLQ) & Replay:** Permanently failed job (`failTimes=3`) safely inspected in `GET /queue-lab/failed` and replayed to completion (`failed: 36 -> 35`, `completed: 16 -> 17`)
 - Documented architecture, charts, and live results in [docs/message_queue-with-bullmq.md](docs/message_queue-with-bullmq.md).
 
+## 11. Completed Lab 6 (Capstone) — Production Flash-Sale Order API
+- Added `Order` model with composite index `@@index([userId, id])` via `npx prisma migrate dev --name add_flash_sale_orders`.
+- Built `src/flash-sale/` combining **all 5 labs** into 3 production endpoints (`GET /flash-sale/products/:id`, `POST /flash-sale/orders`, `GET /flash-sale/orders`).
+- Verified end-to-end across both Docker servers (`:3000` & `:3001`):
+  - **Cache-Aside:** `15.77 ms` (DB MISS) → **`0.44 ms`** (Redis HIT — **35.8x faster**)
+  - **Idempotency + Cache Invalidation:** Duplicate retry returned saved receipt in **`2.86 ms`** without double-charging; product cache immediately invalidated to fresh `stock: 4`
+  - **Pessimistic Lock:** 10 buyers on 4 remaining stock → **`4` confirmed, `6` rejected (`409 Sold Out`), `0` oversold**
+  - **Distributed Rate Limit:** 6 requests split across `:3000` and `:3001` → **6th request blocked with `429 Too Many Requests`**
+  - **BullMQ Async Email + Cursor Pagination:** Checkout completed in `31.49 ms` with background receipt worker and cursor-paginated order history
+- Documented full architecture & live verification in [docs/capstone-flash-sale.md](docs/capstone-flash-sale.md).
+
 ---
 
 ## Daily Docker Commands

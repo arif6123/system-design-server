@@ -43,3 +43,15 @@ model idempotencyRecord {
 
   @@map("idempotency_records")
 }
+
+model Order {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  productId Int
+  amount    Int      @default(100)
+  status    String   @default("CONFIRMED")
+  createdAt DateTime @default(now())
+
+  @@index([userId, id]) // Composite index for fast per-user Cursor Pagination!
+  @@map("orders")
+}
