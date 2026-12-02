@@ -77,6 +77,14 @@ A step-by-step record of everything completed so far in this project.
   - **Idempotency Keys:** 3 retries with the same `Idempotency-Key` deducted stock **only once** (`5 -> 4`, replayed saved receipt on retries 2 & 3) ✅
 - Documented full results, charts, and explanations in [docs/concurrency-locking-idempotency.md](docs/concurrency-locking-idempotency.md).
 
+## 10. Completed Lab 5 — Async Processing & Message Queues (BullMQ + Redis)
+- Installed `bullmq` and built `src/queue-lab/` (`POST /queue-lab/sync-email`, `POST /queue-lab/async-email`, `GET /queue-lab/failed`, `POST /queue-lab/failed/:id/replay`).
+- Verified all 3 queue concepts live across Docker workers:
+  - **Sync vs. Async (`202 Accepted`):** `2,000.56 ms` (blocking sync) → **`2.35 ms`** (BullMQ async queue) — **851x faster HTTP response**
+  - **Exponential Backoff Retries (`1s -> 2s -> 4s`):** Flaky job (`failTimes=2`) failed twice and auto-succeeded on Attempt 3
+  - **Dead-Letter Queue (DLQ) & Replay:** Permanently failed job (`failTimes=3`) safely inspected in `GET /queue-lab/failed` and replayed to completion (`failed: 36 -> 35`, `completed: 16 -> 17`)
+- Documented architecture, charts, and live results in [docs/message_queue-with-bullmq.md](docs/message_queue-with-bullmq.md).
+
 ---
 
 ## Daily Docker Commands
